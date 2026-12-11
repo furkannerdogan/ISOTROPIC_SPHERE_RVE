@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isotropic sphere RVE explorer</title>
+<meta name="description" content="Random and designed random-sphere RVEs at several volume fractions: the sphere packings, their effective stiffness, the Cn isotropy check and every step of the design pipeline.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2'%3E%3Crect width='2' height='2' rx='.2' fill='%23ede6db' stroke='%23b9ad9b' stroke-width='.08'/%3E%3Ccircle cx='.6' cy='.65' r='.35' fill='%23e0861c'/%3E%3Ccircle cx='1.35' cy='1.2' r='.45' fill='%23e0861c'/%3E%3Ccircle cx='.55' cy='1.5' r='.25' fill='%23e0861c'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the data</a>
+<div class="dtx-bar"><img src="img/logos/metu_dtx_horizontal_en_white.png" width="1940" height="622" alt="METU DTX"></div>
+
+<aside class="rail" aria-label="Selected run">
+  <div class="rail-inner">
+    <nav class="steps" aria-label="Pipeline steps">
+      <p class="rail-title">The pipeline, step by step</p>
+      <ol id="step-nav">
+        <li><a href="#model"><b>0</b>Cell and virtual tests</a></li>
+        <li><a href="#place"><b>1</b>Place the spheres</a></li>
+        <li><a href="#stiffness"><b>2</b>Compute C*</a></li>
+        <li><a href="#cn"><b>3</b><span>Compare C<sub>n</sub></span></a></li>
+        <li><a href="#move"><b>4</b>Move the centres</a></li>
+        <li><a href="#verify"><b>5</b>Verify</a></li>
+        <li class="aux"><a href="#across">All volume fractions</a></li>
+        <li class="aux"><a href="#check">Check your own C*</a></li>
+        <li class="aux"><a href="#runs">All runs</a></li>
+        <li class="aux"><a href="#data">Data</a></li>
+      </ol>
+    </nav>
+    <p class="rail-title">Selected run</p>
+    <div class="sel-head">
+      <canvas id="thumb" class="thumb" width="184" height="184" aria-label="Cross-section through the middle of the designed RVE"></canvas>
+      <div class="control">
+        <label for="rho"><span class="sym">&rho;</span> volume fraction</label>
+        <output id="rho-out" for="rho">0.30</output>
+        <input id="rho" type="range" min="0" max="5" step="1" value="4" aria-label="Volume fraction">
+        <div class="ticks" id="rho-ticks" aria-hidden="true"></div>
+      </div>
+    </div>
+    <p class="snap muted" id="snap-note">The slider stops at the computed runs.</p>
+    <dl id="readout" class="readout"></dl>
+    <button type="button" id="open-current" class="link-btn">Open this run</button>
+  </div>
+</aside>
+
+<main id="main">
+  <header class="intro">
+    <picture class="brand">
+      <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="img/logos/CMML_logo_EN_acronym_dark_transparent.svg">
+      <source media="(max-width: 640px)" srcset="img/logos/CMML_logo_EN_acronym_light.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="img/logos/CMML_logo_EN_dark_transparent.svg">
+      <img src="img/logos/CMML_logo_EN_light.svg" width="2835" height="412" alt="CMML &ndash; Computational Micromechanics Laboratory">
+    </picture>
+    <p class="eyebrow">Computational micromechanics</p>
+    <h1>Designing an isotropic random-sphere RVE</h1>
+    <p class="authors">Benginur Alt&inodot;n &middot; supervisor Prof. Dr. H&uuml;sn&uuml; Dal &middot; Department of Mechanical Engineering, METU</p>
+    <p class="lede">A cube with about a hundred random spheres is never exactly isotropic: by chance, its neighbours line up slightly more
+      along some directions. This page follows the program <code>isorve</code> through every step, from random spheres to a designed
+      cell whose stiffness C<sub>n</sub> is the same in every direction, for each computed volume fraction. Move &rho; on the left;
+      every view shows the selected run.</p>
+    <ol class="flow" id="flow"></ol>
+  </header>
+
+  <section id="model" aria-labelledby="h-model">
+    <h2 id="h-model"><span class="num">0</span>Cell and virtual tests</h2>
+    <p class="sec-ref">What one run computes, and with which inputs</p>
+    <div class="split">
+      <div>
+        <p>The representative volume element (RVE) is a periodic cube of edge 1 holding non-overlapping glass spheres in an epoxy matrix.
+          Periodic means that a sphere leaving one face re-enters on the opposite face, so the cube is one tile of an infinite material.</p>
+        <p>Its effective stiffness <b>C*</b> comes from six virtual experiments: three stretches and three shears, each a unit average strain
+          with periodic boundary conditions. The average stress of each experiment is one column of the 6&times;6 matrix C*. The cube is cut
+          into N&times;N&times;N voxels; a voxel crossed by a sphere surface gets the stiffness of a two-layer laminate along the local surface normal [2].</p>
+        <p>Every run below uses the same inputs; only the volume fraction &rho; changes.</p>
+      </div>
+      <div>
+        <table class="materials" id="inputs">
+          <caption>Inputs of every run</caption>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="place" aria-labelledby="h-place">
+    <h2 id="h-place"><span class="num">1</span>Place the spheres</h2>
+    <p class="sec-ref">Program step 2, <code>geometry.py</code></p>
+    <p>Radii are drawn first; &rho; then fixes the number of spheres. Each sphere is dropped at a random point and kept only if it stays at least
+      the minimum gap away from every other sphere, also across the periodic faces (random sequential addition [1]). When the cube gets crowded,
+      all centres are moved together to remove the remaining overlaps, and the radii are scaled by one common factor so that &rho; is exact.</p>
+    <div class="toolbar">
+      <label class="slider-inline" for="zcut"><span>Section height x<sub>3</sub></span> <output id="zcut-out">0.50</output>
+        <input id="zcut" type="range" min="0" max="1" step="0.01" value="0.5"></label>
+    </div>
+    <div class="sections">
+      <figure><canvas id="sec-random" width="440" height="440"></canvas><figcaption>Random RVE (the median of the random draws)</figcaption></figure>
+      <figure><canvas id="sec-designed" width="440" height="440"></canvas><figcaption>Designed RVE (the best verified design)</figcaption></figure>
+      <div class="chart" id="rdf-chart"></div>
+    </div>
+    <p class="note">The two cells have the same inputs but separately drawn radii: the designed cell is not the random one with its spheres moved.
+      The radial distribution g counts neighbours at each centre distance relative to a uniform cloud. One contact peak and then g&nbsp;&asymp;&nbsp;1
+      means no lattice formed during the design.</p>
+  </section>
+
+  <section id="stiffness" aria-labelledby="h-stiffness">
+    <h2 id="h-stiffness"><span class="num">2</span>Compute the effective stiffness C*</h2>
+    <p class="sec-ref">Program steps 4 and 5, <code>mesh.py</code> and <code>fem.py</code>. Voigt order 11, 22, 33, 23, 13, 12, engineering shear, GPa</p>
+    <div class="toolbar">
+      <span>Mesh</span>
+      <div class="seg small" role="radiogroup" aria-label="Mesh" id="mesh-seg"></div>
+    </div>
+    <div class="grid g2">
+      <div class="matwrap"><h4>Random RVE</h4><table class="cmat" id="C-random"></table></div>
+      <div class="matwrap"><h4>Designed RVE</h4><table class="cmat" id="C-designed"></table></div>
+    </div>
+    <p class="note">No material symmetry is assumed: all 21 independent entries are computed. Grey entries are zero for an isotropic material;
+      in these cells they are small but not zero. "h&nbsp;=&nbsp;0" is the extrapolation of the four meshes to zero element size (step 5).</p>
+    <dl class="ledger" id="moduli"></dl>
+  </section>
+
+  <section id="cn" aria-labelledby="h-cn">
+    <h2 id="h-cn"><span class="num">3</span>Compare C<sub>n</sub> in every direction</h2>
+    <p class="sec-ref">Program step 6, <code>metrics.py</code>. Extrapolated to h&nbsp;=&nbsp;0</p>
+    <p>C<sub>n</sub> is the stress along a direction <b>n</b> when the material is stretched along <b>n</b> with its sides held:
+      C<sub>n</sub>&nbsp;=&nbsp;<b>e</b><sup>T</sup>&nbsp;C*&nbsp;<b>e</b> with <b>e</b>&nbsp;=&nbsp;(n<sub>1</sub><sup>2</sup>, n<sub>2</sub><sup>2</sup>, n<sub>3</sub><sup>2</sup>, 2n<sub>2</sub>n<sub>3</sub>, 2n<sub>1</sub>n<sub>3</sub>, 2n<sub>1</sub>n<sub>2</sub>).
+      Isotropic in this sense means C<sub>n</sub> is the same for every n. The spread
+      &delta;<sub>C</sub>&nbsp;=&nbsp;C<sub>n,max</sub>/C<sub>n,min</sub>&nbsp;&minus;&nbsp;1 over all directions is the reported measure.</p>
+    <dl class="ledger" id="cn-ledger"></dl>
+    <div class="grid g3" id="polar"></div>
+    <h3>C<sub>n</sub> over the whole sphere of directions</h3>
+    <p>Each map unrolls all directions: longitude around x<sub>3</sub> across, latitude up. Colour is the deviation of C<sub>n</sub> from its mean, on one
+      scale for both cells. Polar cuts alone can miss anisotropy that lies between the coordinate planes; the maps cannot.</p>
+    <div class="grid g2 maps">
+      <figure><canvas id="map-random" width="480" height="240"></canvas><figcaption>Random RVE</figcaption></figure>
+      <figure><canvas id="map-designed" width="480" height="240"></canvas><figcaption>Designed RVE</figcaption></figure>
+    </div>
+    <div class="colorbar"><canvas id="cbar" width="320" height="12"></canvas><span id="cbar-lo"></span><span>C<sub>n</sub> / mean &minus; 1</span><span id="cbar-hi"></span></div>
+  </section>
+
+  <section id="move" aria-labelledby="h-move">
+    <h2 id="h-move"><span class="num">4</span>Move the centres</h2>
+    <p class="sec-ref">Program steps 3 and 7, <code>spectral.py</code>, <code>optimize.py</code>, <code>surrogate.py</code></p>
+    <p>Re-drawing does not converge: every new draw has the same scatter. The program instead moves all centres together. A Fourier
+      fingerprint of the sphere pattern, the two-point correlation in Fourier form [3], tells how strongly the pattern repeats along each direction
+      at each wavelength; the centres are moved until no wavelength band has a preferred direction. A small physics-shaped model, fitted to the FEM
+      results, corrects that prediction, proposes better cells, and FEM checks them. Each dot below is one FEM solve on the training mesh.</p>
+    <div class="grid g2">
+      <div class="chart" id="samples-chart"></div>
+      <div class="chart" id="history-chart"></div>
+    </div>
+    <dl class="ledger small-ledger" id="move-ledger"></dl>
+  </section>
+
+  <section id="verify" aria-labelledby="h-verify">
+    <h2 id="h-verify"><span class="num">5</span>Verify on finer meshes</h2>
+    <p class="sec-ref">Program step 8</p>
+    <p>A voxel grid has its own preferred directions, x, y and z, so it makes every computed C* slightly cubic. The best design and the median
+      random cell are solved on four meshes and extrapolated to element size h&nbsp;=&nbsp;0. The program also separates the cubic part that comes
+      from the grid from the geometric part that comes from the spheres.</p>
+    <div class="grid g2">
+      <div class="chart" id="conv-chart"></div>
+      <div class="chart" id="split-chart"></div>
+    </div>
+  </section>
+
+  <section id="across" aria-labelledby="h-across">
+    <h2 id="h-across">All volume fractions</h2>
+    <p class="sec-ref">Extrapolated to h&nbsp;=&nbsp;0. Lines join the computed runs; the dashed line marks the selected run</p>
+    <p id="across-text"></p>
+    <div class="grid g3" id="across-charts"></div>
+    <p class="note">K and G are the bulk and shear moduli of the nearest isotropic tensor. They must lie between the Hashin&ndash;Shtrikman bounds [4]
+      (shaded), and they do. The design moves the centres only, so the averaged moduli of the random and designed cells agree.</p>
+  </section>
+
+  <section id="check" aria-labelledby="h-check">
+    <h2 id="h-check">Check your own C*</h2>
+    <p class="sec-ref">Computed in your browser; nothing is sent anywhere</p>
+    <div class="split even">
+      <div>
+        <label for="cin" class="lab">Paste a 6&times;6 stiffness matrix (Voigt order 11, 22, 33, 23, 13, 12, engineering shear; rows on separate lines)</label>
+        <textarea id="cin" rows="7" spellcheck="false"></textarea>
+        <div class="toolbar"><button type="button" id="cgo" class="link-btn">Check isotropy</button>
+          <label for="ctol">tolerance on &delta;<sub>C</sub> <input id="ctol" type="number" min="0" step="0.1" value="0.5"> %</label></div>
+        <p class="err" id="cerr" role="alert"></p>
+      </div>
+      <div><dl class="ledger small-ledger" id="cout"></dl></div>
+    </div>
+    <div class="chart" id="cpolar"></div>
+  </section>
+
+  <section id="runs" aria-labelledby="h-runs">
+    <h2 id="h-runs">All runs</h2>
+    <p class="sec-ref">One row per run; click a row to select it, or open it for its full numbers</p>
+    <div class="table-wrap"><table class="runs" id="run-table"><thead></thead><tbody></tbody></table></div>
+    <p class="note" id="missing-note"></p>
+  </section>
+
+  <section id="data" aria-labelledby="h-data">
+    <h2 id="h-data">Data</h2>
+    <div class="split even">
+      <div>
+        <ul class="downloads" id="downloads">
+          <li><a href="data/summary.csv" download>summary.csv</a><span>&delta;<sub>C</sub>, d<sub>iso</sub>, A<sup>U</sup>, E spread, K and G of every run, random and designed</span></li>
+          <li><a href="data/stiffness.csv" download>stiffness.csv</a><span>C* of every run, both cells, every mesh and the extrapolation</span></li>
+        </ul>
+        <p class="note">Sphere positions and radii of each run are in its detail view. The program and the raw results are in the repository.</p>
+      </div>
+      <div>
+        <h3>Conventions</h3>
+        <dl class="kv conv">
+          <div><dt>Cell</dt><dd>periodic cube of edge 1; lengths in cube edges</dd></div>
+          <div><dt>Voigt order</dt><dd>11, 22, 33, 23, 13, 12</dd></div>
+          <div><dt>Shear strains</dt><dd>engineering, 2&epsilon;<sub>ij</sub></dd></div>
+          <div><dt>Units</dt><dd>stiffness and moduli in GPa</dd></div>
+          <div><dt>&delta;<sub>C</sub></dt><dd>C<sub>n,max</sub>/C<sub>n,min</sub> &minus; 1 over all directions</dd></div>
+          <div><dt>d<sub>iso</sub></dt><dd>distance of C* to the nearest isotropic tensor, relative to its norm</dd></div>
+          <div><dt>A<sup>U</sup></dt><dd>universal anisotropy index [5]</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="refs" aria-labelledby="h-refs">
+    <h2 id="h-refs">References</h2>
+    <ol class="refs">
+      <li>J. Segurado, J. Llorca, A numerical approximation to the elastic properties of sphere-reinforced composites, J. Mech. Phys. Solids 50 (2002) 2107&ndash;2121. <a href="https://doi.org/10.1016/S0022-5096(02)00021-2">doi:10.1016/S0022-5096(02)00021-2</a></li>
+      <li>M. Kabel, D. Merkert, M. Schneider, Use of composite voxels in FFT-based homogenization, Comput. Methods Appl. Mech. Engrg. 294 (2015) 168&ndash;188. <a href="https://doi.org/10.1016/j.cma.2015.06.003">doi:10.1016/j.cma.2015.06.003</a></li>
+      <li>S. Torquato, Effective stiffness tensor of composite media &ndash; I. Exact series expansions, J. Mech. Phys. Solids 45 (1997) 1421&ndash;1448. <a href="https://doi.org/10.1016/S0022-5096(97)00019-7">doi:10.1016/S0022-5096(97)00019-7</a></li>
+      <li>Z. Hashin, S. Shtrikman, A variational approach to the theory of the elastic behaviour of multiphase materials, J. Mech. Phys. Solids 11 (1963) 127&ndash;140. <a href="https://doi.org/10.1016/0022-5096(63)90060-7">doi:10.1016/0022-5096(63)90060-7</a></li>
+      <li>S. I. Ranganathan, M. Ostoja-Starzewski, Universal elastic anisotropy index, Phys. Rev. Lett. 101 (2008) 055504. <a href="https://doi.org/10.1103/PhysRevLett.101.055504">doi:10.1103/PhysRevLett.101.055504</a></li>
+    </ol>
+  </section>
+
+  <footer class="foot">
+    <picture class="dtx">
+      <source media="(prefers-color-scheme: dark)" srcset="img/logos/metu_dtx_horizontal_en_white.png">
+      <img src="img/logos/metu_dtx_horizontal_en.png" width="1940" height="622" alt="METU DTX &ndash; METU Digital Transformation and Innovation Center" loading="lazy">
+    </picture>
+    <div>
+      <p>Results computed with the program isorve (Python, voxel finite elements with periodic boundary conditions).</p>
+      <p>Computational Micromechanics Laboratory (CMML), METU Digital Transformation and Innovation Center.</p>
+    </div>
+  </footer>
+</main>
+<div class="drawer-backdrop" id="backdrop" hidden></div>
+<aside class="drawer" id="drawer" aria-labelledby="drawer-title" role="dialog" aria-modal="true" hidden>
+  <header class="drawer-head">
+    <h2 id="drawer-title"></h2>
+    <button type="button" class="close" id="drawer-close" aria-label="Close">&times;</button>
+  </header>
+  <div class="drawer-body" id="drawer-body"></div>
+</aside>
+<div class="tip" id="tip" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

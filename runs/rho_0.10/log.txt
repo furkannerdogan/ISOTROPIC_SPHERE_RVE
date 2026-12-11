@@ -1,0 +1,28 @@
+[    0.0s] config {"rho": 0.1, "r_min": 0.07, "r_max": 0.11, "strict_radii": false, "gap": 0.03, "Ef": 72.0, "nuf": 0.22, "Em": 3.0, "num": 0.35, "kmax": 12, "cells_per_radius": 0.0, "n_max": 64, "n_verify_levels": 4, "N_train": 24, "N_verify": [24, 32, 40, 48], "tol": 0.005, "n_random": 16, "n_targeted": 16, "n_theory": 8, "rounds": 4, "per_round": 6, "reg_band": 0.1, "criterion": "cn", "target_dgeo": 0.001, "target_cn": 0.0002, "seed": 0, "out": "runs/rho_0.10"}
+[    0.0s] preflight
+spheres per RVE      ~31  (mean radius 0.090)
+training mesh        N = 24  (h = 0.0417, r_min / h = 1.68)
+verification meshes  N = [24, 32, 40, 48]  (finest r_min / h = 3.36, roughly 1.9 GB at the finest)
+minimum gap          0.0300  (1.44 voxels of the finest mesh)
+spectral cut-off     kmax = 12
+phase contrast       24.0
+FEM solves           about 72
+rough run time       9 min on 2 cores (6 FEM + 3 position optimization)
+[  106.2s] random: 16 RVEs, mean d_iso 0.0053
+[  229.0s] targeted anisotropic: 16 RVEs
+[  314.8s] theory-optimized: 8 RVEs
+[  314.8s] surrogate fitted, grid bias at N=24: +0.00330; criterion: cn
+[  420.0s] round 1: best geometric C_n RMS 0.00022 (delta_C at N=24: 0.00577), data 46
+[  516.9s] round 2: best geometric C_n RMS 0.00019 (delta_C at N=24: 0.00538), data 52
+[  516.9s] cross-validated R^2 of the anisotropic part: physics-informed 0.967 (MLP baseline skipped: scikit-learn not available)
+[  523.9s] verify best N=24: delta_C=0.00538 d_iso=0.00351 grid-cubic=+0.00319 non-cubic=0.00035
+[  545.3s] verify best N=32: delta_C=0.00416 d_iso=0.00272 grid-cubic=+0.00247 non-cubic=0.00029
+[  601.2s] verify best N=40: delta_C=0.00350 d_iso=0.00224 grid-cubic=+0.00203 non-cubic=0.00031
+[  711.3s] verify best N=48: delta_C=0.00297 d_iso=0.00187 grid-cubic=+0.00169 non-cubic=0.00027
+[  711.3s] verify best extrapolated h->0: delta_C=0.00095 (C_n RMS 0.00025) d_iso=0.00042 A_U=2.60e-06 -> isotropic at tol 0.0050
+[  717.4s] verify random (median) N=24: delta_C=0.01233 d_iso=0.00518 grid-cubic=+0.00276 non-cubic=0.00420
+[  735.9s] verify random (median) N=32: delta_C=0.01126 d_iso=0.00463 grid-cubic=+0.00219 non-cubic=0.00397
+[  784.4s] verify random (median) N=40: delta_C=0.01010 d_iso=0.00421 grid-cubic=+0.00170 non-cubic=0.00377
+[  878.0s] verify random (median) N=48: delta_C=0.00944 d_iso=0.00396 grid-cubic=+0.00138 non-cubic=0.00366
+[  878.0s] verify random (median) extrapolated h->0: delta_C=0.00651 (C_n RMS 0.00160) d_iso=0.00313 A_U=1.94e-04 -> NOT isotropic at tol 0.0050
+[  878.1s] saved to runs/rho_0.10

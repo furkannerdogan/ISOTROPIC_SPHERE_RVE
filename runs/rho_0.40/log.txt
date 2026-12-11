@@ -1,0 +1,10 @@
+[    0.0s] config {"rho": 0.4, "r_min": 0.07, "r_max": 0.11, "strict_radii": false, "gap": 0.03, "Ef": 72.0, "nuf": 0.22, "Em": 3.0, "num": 0.35, "kmax": 12, "cells_per_radius": 0.0, "n_max": 64, "n_verify_levels": 4, "N_train": 24, "N_verify": [24, 32, 40, 48], "tol": 0.005, "n_random": 16, "n_targeted": 16, "n_theory": 8, "rounds": 4, "per_round": 6, "reg_band": 0.1, "criterion": "cn", "target_dgeo": 0.001, "target_cn": 0.0002, "seed": 0, "out": "runs/rho_0.40"}
+[    0.0s] preflight
+spheres per RVE      ~125  (mean radius 0.090)
+training mesh        N = 24  (h = 0.0417, r_min / h = 1.68)
+verification meshes  N = [24, 32, 40, 48]  (finest r_min / h = 3.36, roughly 1.9 GB at the finest)
+minimum gap          0.0300  (1.44 voxels of the finest mesh)
+spectral cut-off     kmax = 12
+phase contrast       24.0
+FEM solves           about 72
+rough run time       33 min on 2 cores (6 FEM + 27 position optimization)

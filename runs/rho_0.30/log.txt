@@ -1,0 +1,21 @@
+[    0.0s] config {"rho": 0.3, "r_min": 0.07, "r_max": 0.11, "gap": 0.03, "Ef": 72.0, "nuf": 0.22, "Em": 3.0, "num": 0.35, "kmax": 12, "N_train": 24, "N_verify": [24, 32, 40, 48], "n_random": 16, "n_targeted": 16, "n_theory": 8, "rounds": 4, "per_round": 6, "reg_band": 0.1, "criterion": "cn", "target_dgeo": 0.001, "target_cn": 0.0002, "seed": 0, "out": "runs/rho_0.30"}
+[   35.0s] random: 16 RVEs, mean d_iso 0.0129
+[  194.9s] targeted anisotropic: 16 RVEs
+[  434.2s] theory-optimized: 8 RVEs
+[  434.2s] surrogate fitted, grid bias at N=24: +0.00998; criterion: cn
+[  614.2s] round 1: best geometric C_n RMS 0.00061 (delta_C at N=24: 0.01662), data 46
+[  762.5s] round 2: best geometric C_n RMS 0.00035 (delta_C at N=24: 0.01647), data 52
+[  903.6s] round 3: best geometric C_n RMS 0.00034 (delta_C at N=24: 0.01647), data 58
+[ 1038.7s] round 4: best geometric C_n RMS 0.00033 (delta_C at N=24: 0.01647), data 64
+[ 1055.4s] cross-validated R^2 of the anisotropic part: physics-informed 0.919, MLP 0.286
+[ 1057.7s] verify best N=24: delta_C=0.01647 d_iso=0.01171 grid-cubic=+0.01068 non-cubic=0.00055
+[ 1064.4s] verify best N=32: delta_C=0.01442 d_iso=0.00970 grid-cubic=+0.00881 non-cubic=0.00101
+[ 1083.2s] verify best N=40: delta_C=0.01218 d_iso=0.00800 grid-cubic=+0.00722 non-cubic=0.00124
+[ 1119.2s] verify best N=48: delta_C=0.01021 d_iso=0.00665 grid-cubic=+0.00596 non-cubic=0.00123
+[ 1119.2s] verify best extrapolated h->0: delta_C=0.00354 (C_n RMS 0.00080) d_iso=0.00172 A_U=4.89e-05
+[ 1121.1s] verify random (median) N=24: delta_C=0.02847 d_iso=0.01295 grid-cubic=+0.00974 non-cubic=0.00733
+[ 1128.2s] verify random (median) N=32: delta_C=0.02429 d_iso=0.01106 grid-cubic=+0.00794 non-cubic=0.00684
+[ 1144.7s] verify random (median) N=40: delta_C=0.02140 d_iso=0.00957 grid-cubic=+0.00632 non-cubic=0.00661
+[ 1179.0s] verify random (median) N=48: delta_C=0.01968 d_iso=0.00855 grid-cubic=+0.00508 non-cubic=0.00649
+[ 1179.0s] verify random (median) extrapolated h->0: delta_C=0.01304 (C_n RMS 0.00312) d_iso=0.00617 A_U=6.21e-04
+[ 1179.0s] saved to runs/rho_0.30
